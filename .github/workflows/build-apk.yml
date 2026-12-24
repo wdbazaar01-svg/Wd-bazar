@@ -1,0 +1,33 @@
+
+name: Build WD BAZAR APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -o WD_BAZAR_Mobile_Cloud_Build.zip
+          cd WD_BAZAR_Android_Project
+
+      - name: Build APK
+        run: |
+          cd WD_BAZAR_Android_Project
+          gradle :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WD-BAZAR-APK
+          path: WD_BAZAR_Android_Project/app/build/outputs/apk/debug/app-debug.apk
