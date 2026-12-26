@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>WD BAZAR</title>
+<style>
+:root{--green:#087b45;--dark:#153b2a;--bg:#f4f7f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#18231d;padding-bottom:28px}
+header{background:var(--green);color:white;padding:17px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:3}
+h1{font-size:22px;margin:0}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button.secondary{background:#e5eee9;color:var(--dark)}
+button.danger{background:#b3261e}
+input,select{width:100%;padding:11px;border:1px solid #ccd7d0;border-radius:8px;margin:5px 0 10px;font-size:15px;background:white}
+.wrap{padding:14px;max-width:760px;margin:auto}
+.hero{background:#e1f1e8;border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1}
+.product,.panel{background:white;border-radius:13px;padding:13px;margin:10px 0;box-shadow:0 1px 5px #0000000d}
+.prod-card{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.prod-img{width:62px;height:62px;border-radius:10px;object-fit:cover;background:#f0f6f2;flex-shrink:0;border:1px solid #e1ece5}
+.prod-info{flex:1}
+.product h3{margin:0 0 4px;font-size:16px}
+.muted{color:#617268;font-size:13px}
+.price{font-weight:bold;color:var(--green);font-size:17px;margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.qty button{padding:8px 12px;font-size:16px}
+.qty b{min-width:44px;text-align:center;font-size:14px}
+.pill{background:#e6f3eb;color:#14623d;border-radius:20px;padding:5px 9px;font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{flex:1;min-width:100px}
+.hidden{display:none}
+.total{font-size:20px;font-weight:bold}
+.small{font-size:12px}
+.section-title{margin:20px 0 8px;color:var(--dark)}
+.notice{padding:10px;background:#fff5d8;border-radius:9px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>WD BAZAR</h1>
+    <div class="small">आपकी दुकान, आपकी सुविधा</div>
+  </div>
+  <button class="secondary" onclick="showCart()">🛒 Cart <span id="cartCount">0</span></button>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <b>दुकान पर बैठे-बैठे ऑर्डर करें</b>
+    <p class="muted">3 KM तक फ्री डिलीवरी • WhatsApp ऑर्डर</p>
+    <div class="row">
+      <button onclick="getCustomerLocation()">📍 मेरी लोकेशन</button>
+      <button class="secondary" onclick="showAdmin()">Admin Login</button>
+    </div>
+    <div id="locText" class="muted" style="margin-top:6px"></div>
+  </div>
+
+  <div id="shop">
+    <h2 class="section-title">आज के प्रोडक्ट</h2>
+    <div id="products"></div>
+    <div class="panel">
+      <h3>डिलीवरी जानकारी</h3>
+      <label>आपका नाम</label>
+      <input id="custName" placeholder="नाम">
+      <label>मोबाइल नंबर</label>
+      <input id="custPhone" placeholder="मोबाइल नंबर" inputmode="numeric">
+      <label>पूरा पता</label>
+      <input id="custAddress" placeholder="गली, मोहल्ला, शहर">
+      <div class="notice">ऑर्डर भेजने से पहले अपनी लोकेशन शेयर करें। डिलीवरी 3 KM के अंदर उपलब्ध है।</div>
+    </div>
+    <button style="width:100%" onclick="showCart()">कार्ट देखें / ऑर्डर करें</button>
+  </div>
+
+  <div id="cart" class="hidden">
+    <h2>आपका कार्ट</h2>
+    <div id="cartItems"></div>
+    <div class="panel">
+      <div class="total">कुल: ₹<span id="cartTotal">0.00</span></div>
+      <button style="width:100%;margin-top:10px" onclick="placeOrder()">WhatsApp पर ऑर्डर भेजें</button>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="showShop()">वापस खरीदारी करें</button>
+    </div>
+  </div>
+
+  <div id="admin" class="hidden">
+    <h2>Admin Panel</h2>
+    <div id="loginBox" class="panel">
+      <label>Admin PIN</label>
+      <input id="pin" type="password" placeholder="PIN">
+      <button onclick="login()">Login</button>
+      <p class="muted">पहली बार PIN: 1234 (Login के बाद बदलें)</p>
+    </div>
+    <div id="adminArea" class="hidden">
+      <div class="tabs">
+        <button onclick="adminTab('stock')">स्टॉक / प्रोडक्ट</button>
+        <button onclick="adminTab('orders')">ऑर्डर / मुनाफा</button>
+        <button class="secondary" onclick="showShop()">दुकान</button>
+      </div>
+      <div id="stockTab">
+        <div class="panel">
+          <h3>नया / अपडेट प्रोडक्ट</h3>
+          <input id="pname" placeholder="प्रोडक्ट नाम">
+          <div class="row">
+            <input id="pprice" type="number" step=".01" placeholder="बिक्री कीमत ₹">
+            <input id="pcost" type="number" step=".01" placeholder="खरीद कीमत ₹">
+          </div>
+          <div class="row">
+            <input id="pstock" type="number" step=".5" placeholder="स्टॉक मात्रा">
+            <input id="punit" placeholder="यूनिट (लीटर या पीस)">
+          </div>
+          <button onclick="saveProduct()">सेव करें</button>
+        </div>
+        <div id="adminProducts"></div>
+        <div class="panel">
+          <h3>दुकान की लोकेशन</h3>
+          <button onclick="setShopLocation()">वर्तमान GPS को दुकान लोकेशन बनाएं</button>
+          <p id="shopLoc" class="muted"></p>
+          <label>Admin PIN बदलें</label>
+          <input id="newPin" placeholder="नया PIN">
+          <button class="secondary" onclick="changePin()">PIN अपडेट</button>
+        </div>
+      </div>
+      <div id="ordersTab" class="hidden">
+        <div class="panel">
+          <h3>कुल नेट प्रॉफिट</h3>
+          <div class="total">₹<span id="allProfit">0.00</span></div>
+          <p class="muted">Completed ऑर्डर के बिक्री मूल्य - खरीद लागत से गणना</p>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const mkImg = (txt, bg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="18" fill="${bg}"/><text x="50%" y="46%" font-family="Arial" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">Amul</text><text x="50%" y="68%" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">${txt}</text></svg>`);
+
+const seed = [
+  {id:1, name:"Amul Shakti", price:69.00, cost:0, stock:20, unit:"लीटर", step:0.5, img:mkImg("Shakti","#d32f2f")},
+  {id:2, name:"Amul S&T", price:55.00, cost:0, stock:20, unit:"लीटर", step:0.5, img:mkImg("S&T","#1976d2")},
+  {id:3, name:"Amul Taza 160 ml", price:9.50, cost:0, stock:50, unit:"पीस", step:1, img:mkImg("Taza 160ml","#0288d1")},
+  {id:4, name:"Amul S&T 300 ml", price:15.00, cost:0, stock:50, unit:"पीस", step:1, img:mkImg("S&T 300ml","#388e3c")}
+];
+
+let products = JSON.parse(localStorage.products_v2 || "null") || seed;
+let cart = {};
+let orders = JSON.parse(localStorage.orders || "[]");
+let pin = localStorage.pin || "1234";
+let customerLoc = null;
+let shopLoc = JSON.parse(localStorage.shopLoc || "null");
+
+const save = () => {
+  localStorage.products_v2 = JSON.stringify(products);
+  localStorage.orders = JSON.stringify(orders);
+};
+
+const money = n => Number(n || 0).toFixed(2);
+const fmtQty = (q, unit) => unit === 'लीटर' ? `${Number(q)} लीटर` : `${Number(q)} पीस`;
+
+function render() {
+  document.getElementById('products').innerHTML = products.map(p => {
+    const q = cart[p.id] || 0;
+    const unit = p.unit || 'पीस';
+    const imgSrc = p.img || mkImg(p.name.slice(0,8), "#087b45");
+    return `<div class="product">
+      <div class="prod-card">
